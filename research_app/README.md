@@ -26,11 +26,27 @@ python3 venus_researcher.py run --question Q1 -v       # one question, every ste
 python3 venus_researcher.py improve --reset --generations 3
 python3 venus_researcher.py exam                       # score the current settings on the held-out exam
 python3 venus_researcher.py ask "Is Maat Mons volcanically active?"   # dry run: shows requests + cost
-python3 venus_researcher.py scan                       # 14 safety checks
+python3 venus_researcher.py scan                       # 17 safety checks
 python3 venus_researcher.py keys                       # is a key set? (never shows it)
 ```
 Modes (`--mode`): **demo** (scripted stand-in brains, free), **dry-run** (builds the real requests, sends nothing),
 **live** (real Claude; asks you first; stops at `--max-dollars`, default $0.50).
+
+## Real papers (NASA ADS)
+```bash
+python3 venus_researcher.py fetch "Is there evidence of recent lava flows at Sif Mons?" --name sif
+python3 venus_researcher.py ask --collection sif --mode dry-run     # free: shows the requests and cost
+python3 venus_researcher.py ask --collection sif --mode live        # real Claude (asks first, $0.50 cap)
+```
+- `fetch` asks [NASA ADS](https://ui.adsabs.harvard.edu) for up to 20 papers (`--rows`, max 25) and saves them in
+  `collections/<name>/`, which git ignores. Use `--query` for your own ADS search, e.g.
+  `--query 'abs:"Sif Mons" AND abs:(flow OR emissivity)'`.
+- **Trust** comes from ADS's own refereed flag: peer-reviewed = high, preprint or conference abstract = medium,
+  anything else = low (never cited). `world/venues.json` still wins for any venue it lists.
+- Only plain code talks to ADS, at one fixed https address, with the token in a header. The Reader still sees the
+  papers only through its two quarantined tools, and every quote is still checked word for word.
+- Needs a free ADS token (`NASA_ADS_TOKEN`). Real *answers* also need Claude (`ANTHROPIC_API_KEY`), because the demo
+  stand-ins can't read real papers.
 
 ## API keys (the spot)
 Keys live **outside** this folder, in `~/.config/venus-researcher/keys.env`, which only you can read (mode 600).
@@ -58,5 +74,5 @@ add a big library, such as your own Venus notes or downloaded PDFs.
   independent sources stop it.
 - The citation rule checks that each sentence has a valid tag, not that the paper says what the sentence claims.
 - The exam (8 questions) and training days are toys written by the same person. A real exam must be bigger and independent.
-- The collection is the pretend one (18 made-up papers). Real arXiv / NASA ADS search is the next step.
+- The built-in questions use the pretend collection (18 made-up papers). Real papers come from `fetch`.
 - The live path hasn't been run yet (no key). The first live run is the real test.

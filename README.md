@@ -12,7 +12,8 @@ Needs Python 3.10 or newer and no extra packages. It runs offline for free in de
 ## Quick start
 ```bash
 python3 research_app/venus_researcher.py run      # first run pins the tools (trust on first use)
-python3 research_app/venus_researcher.py scan     # 14 safety checks
+python3 research_app/venus_researcher.py scan     # 17 safety checks
+python3 research_app/venus_researcher.py fetch "Is Sif Mons active?" --name sif   # real papers (needs an ADS token)
 python3 venus_ops/export_run.py                   # save a demo run to venus_ops/runs/
 python3 venus_ops/build_page.py                   # build venus_ops/runs/venus_ops.html, then open it
 python3 venus_ops/check_ops.py                    # Venus Ops safety checks

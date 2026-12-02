@@ -9,3 +9,4 @@ research_app/tool_pins.json
 *.env
 .env*
 keys*
+research_app/collections/
