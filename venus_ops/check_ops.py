@@ -76,7 +76,7 @@ def main() -> int:
     check("Q3: a real dispute, with weight on both pans",
           qs["Q3"]["verdict"] == "disputed" and min(qs["Q3"]["scale"].values()) > 0)
     check("the gate refusals are recorded", sum(n for g, n in snap["gate_counts"].items()
-                                                  if g not in ("ok", "failed")) > 0)
+                                                  if g not in ("ok", "failed", "form-ok")) > 0)
 
     print("untrusted text and secrets")
     planted = '</script><img src=x onerror="alert(1)"> & more'

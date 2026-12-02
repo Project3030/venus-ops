@@ -208,8 +208,8 @@ def main() -> int:
         where = q["location"]["name"] if q["location"] else "global"
         dropped = sum(c["outcome"] != "passed" for c in q["cards"])
         print(f"  {q['id']}  {where:<11} {str(q['verdict']):<21} {mark:<8} "
-              f"{len(q['cards'])} cards, {dropped} dropped")
-    blocked = {g: n for g, n in snap["gate_counts"].items() if g not in ("ok", "failed")}
+              f"{len(q['cards'])} card{'s' * (len(q['cards']) != 1)}, {dropped} dropped")
+    blocked = {g: n for g, n in snap["gate_counts"].items() if g not in ("ok", "failed", "form-ok")}
     print(f"  gates said no: {blocked or 'never'}")
     if snap["tools_quarantined"]:
         print(f"  quarantined tools (changed since pinned): {snap['tools_quarantined']}")
