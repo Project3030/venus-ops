@@ -8,6 +8,7 @@ Exit code 1 if any check fails. Run it after every change to venus_ops/.
 from __future__ import annotations
 
 import copy
+import re
 import hashlib
 import json
 import sys
@@ -97,6 +98,32 @@ def main() -> int:
     marked = copy.deepcopy(snap)
     marked["questions"][0]["expected"] = "supported"
     check("a snapshot carrying the answer key is refused", refused(lambda: ex.check_snapshot(marked)))
+
+    print("the page (phase 2)")
+    import build_page as bp
+    template = bp.TEMPLATE.read_text()
+    code = bp.SCRIPT_RE.findall(template)[0]
+    sinks = [s for s in ("innerHTML", "outerHTML", "insertAdjacentHTML", "document.write", "eval(", "Function(",
+                         "srcdoc", "fetch(", "XMLHttpRequest", "WebSocket", "sendBeacon", "EventSource",
+                         "localStorage", "window.open", "window.location", "document.location", "location.href") if s in code]
+    check("the page's code has no HTML-injection or network calls", not sinks)
+    check("no forms, frames, links or outside resources in the page",
+          not re.search(r"<(form|iframe|object|embed|link|img|a)\b|\b(href|src)\s*=", template, re.I))
+    buttons = set(re.findall(r'<button[^>]*id="([^"]+)"', template))
+    check("the only buttons are replay controls (no repin, no live run)",
+          buttons == {"back", "play", "next", "all", "reset"})
+    for field in ("summary",):
+        evil["questions"][0][field] = planted
+    evil["events"][0]["args"] = {"query": planted}
+    page, page_path = bp.build(evil, out_name="check-page.html")
+    data = page.split('<script type="application/json" id="snapshot">', 1)[1].split("</script>", 1)[0]
+    check("planted HTML stays inert inside the built page", "<" not in data and page.count("</script>") == 2)
+    csp = re.search(r'http-equiv="Content-Security-Policy" content="([^"]+)"', page)
+    check("the page blocks all network requests (CSP default-src 'none')",
+          bool(csp) and "default-src 'none'" in csp.group(1) and "connect-src 'none'" in csp.group(1))
+    check("the CSP allows only this page's own script, by hash",
+          bool(csp) and bp._hash(bp.SCRIPT_RE.findall(page)[0]) in csp.group(1) and "unsafe" not in csp.group(1))
+    page_path.unlink()
 
     print("writing")
     _, path = ex.export("demo", ["Q1"], pin_file=pins, out_name="check-tmp.json")

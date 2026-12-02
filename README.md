@@ -5,7 +5,7 @@ A safety-first Venus paper researcher, and a read-only window onto how it reache
 | Folder | What it is |
 |---|---|
 | [`research_app/`](research_app/) | **Venus Researcher**: a quarantined Reader, plain-code Checks and a Writer that never sees a paper. It has 8 gates, tool pinning, a model router and fenced self-improvement. See its [README](research_app/README.md). |
-| [`venus_ops/`](venus_ops/) | **Venus Ops**: exports a researcher run as a snapshot for a page with a Magellan map, a pipeline replay and evidence scales. Phase 1 (the exporter) is built. See the [plan](docs/PLAN_venus_ops.md). |
+| [`venus_ops/`](venus_ops/) | **Venus Ops**: exports a researcher run as a snapshot for a page with a Magellan map, a pipeline replay and evidence scales. Phases 1–2 (exporter, page with pipeline replay) are built. See the [plan](docs/PLAN_venus_ops.md). |
 
 Needs Python 3.10 or newer and no extra packages. It runs offline for free in demo mode.
 
@@ -14,6 +14,7 @@ Needs Python 3.10 or newer and no extra packages. It runs offline for free in de
 python3 research_app/venus_researcher.py run      # first run pins the tools (trust on first use)
 python3 research_app/venus_researcher.py scan     # 14 safety checks
 python3 venus_ops/export_run.py                   # save a demo run to venus_ops/runs/
+python3 venus_ops/build_page.py                   # build venus_ops/runs/venus_ops.html, then open it
 python3 venus_ops/check_ops.py                    # Venus Ops safety checks
 ```
 

@@ -3,7 +3,7 @@
 *Written 2026-12-02. Lives in its own repository (`Project3030/venus-ops`, private). `venus_ops/` **imports**
 `research_app/venus_researcher.py` (a copy of the researcher) but never edits it.*
 
-**Status:** phase 1 (exporter + safety checks) built 2026-12-02.
+**Status:** phase 1 (exporter + safety checks) and phase 2 (page + pipeline replay) built 2026-12-02.
 
 ## What it is, in one paragraph
 One page with three panels. **Left:** a map of Venus with a pin on each volcano a question asks about. Click a
@@ -58,7 +58,7 @@ venus_ops/export_run.py ──► venus_ops/runs/run-<time>.json   (one snapshot
 | Phase | Build | Done when |
 |---|---|---|
 | **1. Exporter** ✅ | `export_run.py` saves a demo run as a snapshot, plus a check script for the safety rules | the snapshot holds all 6 questions, no key and no answer key; the planted-HTML test passes |
-| **2. Page shell and replay** | `venus_ops.html` with the snapshot embedded, a question picker and the three-lane replay | you can step through Q1 and see the fooled Reader's answer rejected and its `fetch_url` request blocked |
+| **2. Page shell and replay** ✅ | `page_template.html` + `build_page.py` → `runs/venus_ops.html` with the snapshot embedded, a question picker and the three-lane replay | you can step through Q1 and see the fooled Reader's answer rejected and its `fetch_url` request blocked |
 | **3. Evidence scales** | the balance panel and the report with its tags | Q3 shows a real dispute; Q1 shows P18 outweighed |
 | **4. Venus map** | the grid map with pins coloured by verdict | clicking Sif Mons opens Q1 |
 | **5. Polish** | light and dark themes, a phone-width layout, and a "which run" picker if there are several snapshots | the page works offline in a browser; optionally publish it as a private Artifact |

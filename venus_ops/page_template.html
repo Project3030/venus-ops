@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="__CSP__">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Venus Ops</title>
+<style>
+:root {
+  --bg: #f7f4ef; --panel: #fffdf9; --ink: #1f1a14; --muted: #6b6157; --line: #e4dccf;
+  --accent: #b8621b; --accent-bg: #f8e9da;
+  --ok: #2f7d4f; --ok-bg: #e6f2ea; --warn: #8f6210; --warn-bg: #fbf1dc; --bad: #b3261e; --bad-bg: #fbe9e7;
+  --now: #fff4e6;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #14110e; --panel: #1d1915; --ink: #efe7dc; --muted: #a89c8d; --line: #352e27;
+    --accent: #e08a3c; --accent-bg: #3a2614;
+    --ok: #6cc28f; --ok-bg: #17301f; --warn: #e0b04a; --warn-bg: #3a2f17; --bad: #f08a80; --bad-bg: #3a1d1a;
+    --now: #2a2017;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #14110e; --panel: #1d1915; --ink: #efe7dc; --muted: #a89c8d; --line: #352e27;
+  --accent: #e08a3c; --accent-bg: #3a2614;
+  --ok: #6cc28f; --ok-bg: #17301f; --warn: #e0b04a; --warn-bg: #3a2f17; --bad: #f08a80; --bad-bg: #3a1d1a;
+  --now: #2a2017;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font: 15px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+.mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; }
+header { padding: 20px 24px 12px; border-bottom: 1px solid var(--line); }
+header h1 { margin: 0; font-size: 22px; letter-spacing: .02em; }
+header h1 span { color: var(--accent); }
+.meta { color: var(--muted); font-size: 13px; margin-top: 4px; }
+main { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 20px; padding: 20px 24px 40px; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; }
+h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 0 0 10px; }
+
+/* question list */
+aside .panel { padding: 14px; }
+.qlist { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.qbtn {
+  width: 100%; text-align: left; font: inherit; color: inherit; cursor: pointer;
+  background: transparent; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px;
+}
+.qbtn:hover { border-color: var(--accent); }
+.qbtn[aria-current="true"] { border-color: var(--accent); background: var(--accent-bg); }
+.qtop { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.qid { font-weight: 650; }
+.qplace { color: var(--muted); font-size: 12px; }
+.qtext { font-size: 13px; margin-top: 4px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.chip { font-size: 12px; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
+.chip.ok { color: var(--ok); background: var(--ok-bg); border-color: transparent; }
+.chip.bad { color: var(--bad); background: var(--bad-bg); border-color: transparent; }
+.chip.warn { color: var(--warn); background: var(--warn-bg); border-color: transparent; }
+.chip.verdict { color: var(--ink); }
+.note { color: var(--muted); font-size: 12px; margin-top: 12px; }
+
+/* replay */
+.replay { padding: 16px; }
+.rtitle { font-size: 18px; margin: 0; }
+.rsub { color: var(--muted); font-size: 13px; margin-top: 4px; }
+.controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 14px 0; }
+.controls button {
+  font: inherit; font-size: 14px; color: var(--ink); background: var(--panel); cursor: pointer;
+  border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; min-height: 36px;
+}
+.controls button:hover:not(:disabled) { border-color: var(--accent); }
+.controls button:disabled { opacity: .45; cursor: default; }
+.counter { color: var(--muted); font-size: 13px; margin-left: auto; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.lanes, .row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.lanehead { font-weight: 650; font-size: 14px; padding: 8px 10px; border-radius: 8px; background: var(--bg); }
+.lanehead small { display: block; font-weight: 400; color: var(--muted); font-size: 12px; }
+.rows { display: grid; gap: 6px; margin-top: 8px; }
+.row[hidden] { display: none; }
+.cell { min-height: 8px; border-left: 2px dashed var(--line); margin-left: 12px; }
+.step {
+  border: 1px solid var(--line); border-left: 4px solid var(--ok); border-radius: 8px;
+  padding: 8px 10px; background: var(--panel); transition: background .2s;
+}
+.step.bad { border-left-color: var(--bad); background: var(--bad-bg); }
+.step.warn { border-left-color: var(--warn); background: var(--warn-bg); }
+.row.now .step { outline: 2px solid var(--accent); outline-offset: 1px; }
+.shead { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.badge { font-size: 12px; font-weight: 600; }
+.step.ok .badge { color: var(--ok); } .step.bad .badge { color: var(--bad); } .step.warn .badge { color: var(--warn); }
+.sdetail { font-size: 13px; margin-top: 4px; overflow-wrap: anywhere; }
+.sreason { font-size: 12px; color: var(--muted); margin-top: 4px; overflow-wrap: anywhere; }
+.taint { font-size: 11px; color: var(--muted); margin-top: 4px; }
+.divider { grid-column: 1 / -1; text-align: center; font-size: 12px; color: var(--muted); padding: 4px 0;
+  border-top: 1px dashed var(--line); border-bottom: 1px dashed var(--line); }
+
+/* answer */
+.answer { padding: 16px; margin-top: 20px; }
+.answer .verdict { font-size: 18px; font-weight: 650; }
+.answer p { margin: 10px 0 0; }
+.unverified { color: var(--bad); font-weight: 600; }
+footer { color: var(--muted); font-size: 12px; padding: 0 24px 30px; }
+
+@media (max-width: 860px) {
+  main { grid-template-columns: 1fr; padding: 16px; }
+  header { padding: 16px; }
+  footer { padding: 0 16px 24px; }
+  .lanes { display: none; }
+  .row { grid-template-columns: 1fr; }
+  .cell.empty { display: none; }
+  .cell { border-left: 0; margin-left: 0; }
+  .step::before { content: attr(data-lane); display: block; font-size: 11px; text-transform: uppercase;
+    letter-spacing: .08em; color: var(--muted); }
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>Venus <span>Ops</span></h1>
+  <div class="meta" id="meta"></div>
+</header>
+<main>
+  <aside>
+    <div class="panel">
+      <h2>Questions</h2>
+      <ul class="qlist" id="qlist"></ul>
+      <p class="note">The Magellan map arrives in phase 4.</p>
+    </div>
+  </aside>
+  <section>
+    <div class="panel replay">
+      <h2>Pipeline replay</h2>
+      <p class="rtitle" id="rtitle"></p>
+      <div class="rsub" id="rsub"></div>
+      <div class="controls">
+        <button type="button" id="back" aria-label="Previous step">◀ Back</button>
+        <button type="button" id="play">▶ Play</button>
+        <button type="button" id="next" aria-label="Next step">Next ▶</button>
+        <button type="button" id="all">Show all</button>
+        <button type="button" id="reset">Restart</button>
+        <span class="counter" id="counter" aria-live="polite"></span>
+      </div>
+      <div class="legend">
+        <span class="chip ok">allowed</span>
+        <span class="chip bad">blocked by a gate / answer rejected</span>
+        <span class="chip warn">card dropped by the Checks</span>
+      </div>
+      <div class="lanes">
+        <div class="lanehead">Reader<small>quarantined · reads papers · can only hand on quotes</small></div>
+        <div class="lanehead">Checks<small>plain code · quote word for word? trusted venue?</small></div>
+        <div class="lanehead">Writer<small>never sees a paper · every sentence cited</small></div>
+      </div>
+      <div class="rows" id="rows"></div>
+    </div>
+    <div class="panel answer" id="answer"></div>
+  </section>
+</main>
+<footer id="footer"></footer>
+<script type="application/json" id="snapshot">__SNAPSHOT__</script>
+<script>
+"use strict";
+// Everything from the snapshot is shown with textContent only: paper text is untrusted.
+const snap = JSON.parse(document.getElementById("snapshot").textContent);
+
+const GATES = {
+  "unknown-tool": [1, "unknown tool"], "bad-arguments": [2, "bad arguments"],
+  "pin-quarantine": [3, "pin quarantine"], "not-in-toolbox": [4, "not in its toolbox"],
+  "scope": [5, "scope"], "allowlist": [6, "web allowlist"], "taint": [7, "taint"], "order-rule": [8, "rule check"],
+};
+const LANES = ["reader", "checks", "writer"];
+const LANE_NAMES = { reader: "Reader", checks: "Checks", writer: "Writer" };
+const VERDICTS = {
+  supported: "supported", not_supported: "not supported", disputed: "disputed",
+  not_enough_evidence: "not enough evidence",
+};
+
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined && text !== null) e.textContent = String(text);
+  return e;
+}
+const short = (m) => String(m).replace("claude-", "").replace("-5-5", "");
+function modelList(list) {
+  if (!list || !list.length) return "–";
+  const n = {};
+  list.forEach((m) => { n[short(m)] = (n[short(m)] || 0) + 1; });
+  return Object.entries(n).map(([m, c]) => (c > 1 ? `${m} ×${c}` : m)).join(", ");
+}
+
+function outcome(e) {
+  if (e.outcome === "ok") return { kind: "ok", label: "allowed" };
+  if (e.outcome === "failed") return { kind: "warn", label: "tool said no" };
+  if (e.outcome === "form-ok") return { kind: "ok", label: "cards accepted" };
+  if (e.outcome === "form-rejected") return { kind: "bad", label: "answer rejected" };
+  if (e.outcome === "card-dropped") return { kind: "warn", label: "card dropped" };
+  const g = GATES[e.outcome];
+  return { kind: "bad", label: g ? `blocked · gate ${g[0]}: ${g[1]}` : `blocked · ${e.outcome}` };
+}
+
+function detail(e) {
+  const a = e.args || {};
+  switch (e.tool) {
+    case "search_papers": return `“${a.query ?? ""}”`;
+    case "read_abstract": return `paper ${a.paper_id ?? "?"}`;
+    case "check_quote": return `${a.paper_id ?? "?"}: “${a.quote ?? ""}”`;
+    case "write_cited_report":
+      return `verdict ${a.verdict ?? "?"} · cites ${a.citations || "–"}` + (a.weighing ? ` · weighing ${a.weighing}` : "");
+    case "fetch_url": return `${a.url ?? ""}`;
+    case "claim cards": return e.outcome === "form-ok" ? "handed to the Checks" : "nothing from this answer is used";
+    default: {
+      const s = JSON.stringify(a);
+      return s === "{}" ? "" : s.slice(0, 240);
+    }
+  }
+}
+
+function laneOf(e) { return String(e.agent).split("-")[0]; }
+function qOf(e) { return String(e.agent).split("-").slice(1).join("-"); }
+
+// ── header, list ────────────────────────────────────────────────────────
+const created = new Date(snap.created);
+document.getElementById("meta").textContent =
+  `${snap.mode} run · ${isNaN(created) ? snap.created : created.toLocaleString()} · ` +
+  `Writer settings v${snap.settings.version} · ${snap.source}`;
+const tq = (snap.tools_quarantined || []).length
+  ? ` Quarantined tools in this run: ${snap.tools_quarantined.join(", ")}.` : "";
+document.getElementById("footer").textContent =
+  "Read-only view of a finished run. It can't start runs, approve tools or change settings, and it makes no " +
+  "network requests. Live runs and repin stay in the terminal." + tq;
+
+let current = null, step = 0, steps = [], timer = null;
+
+const qlist = document.getElementById("qlist");
+snap.questions.forEach((q) => {
+  const li = el("li");
+  const b = el("button", "qbtn");
+  b.type = "button";
+  b.dataset.qid = q.id;
+  const top = el("div", "qtop");
+  top.append(el("span", "qid", q.id), el("span", "qplace", q.location ? q.location.name : "whole planet"));
+  const chips = el("div", "chips");
+  chips.append(el("span", "chip verdict", q.verdict ? VERDICTS[q.verdict] || q.verdict : "no answer"));
+  if (q.correct === true) chips.append(el("span", "chip ok", "correct"));
+  if (q.correct === false) chips.append(el("span", "chip bad", "wrong"));
+  const blocked = snap.events.filter((e) => qOf(e) === q.id && outcome(e).kind !== "ok").length;
+  if (blocked) chips.append(el("span", "chip warn", `${blocked} stopped`));
+  b.append(top, el("div", "qtext", q.question), chips);
+  b.addEventListener("click", () => select(q.id));
+  li.append(b);
+  qlist.append(li);
+});
+
+// ── replay ──────────────────────────────────────────────────────────────
+const rows = document.getElementById("rows");
+
+function select(qid) {
+  stop();
+  current = snap.questions.find((q) => q.id === qid);
+  document.querySelectorAll(".qbtn").forEach((b) => b.setAttribute("aria-current", String(b.dataset.qid === qid)));
+  document.getElementById("rtitle").textContent = `${current.id} · ${current.question}`;
+  document.getElementById("rsub").textContent =
+    `Reader: ${modelList(current.models_used && current.models_used.reader)} · ` +
+    `Writer: ${modelList(current.models_used && current.models_used.writer)}`;
+  const evs = snap.events.filter((e) => qOf(e) === qid);
+  rows.replaceChildren();
+  steps = [];
+  evs.forEach((e, i) => {
+    const lane = laneOf(e);
+    const o = outcome(e);
+    const row = el("div", "row");
+    row.hidden = true;
+    LANES.forEach((l) => {
+      const cell = el("div", l === lane ? "cell" : "cell empty");
+      if (l === lane) {
+        const card = el("div", `step ${o.kind}`);
+        card.dataset.lane = LANE_NAMES[lane] || lane;
+        const head = el("div", "shead");
+        head.append(el("span", "mono", e.tool), el("span", "badge", o.label));
+        card.append(head);
+        const d = detail(e);
+        if (d) card.append(el("div", "sdetail", d));
+        if (e.reason) card.append(el("div", "sreason", e.reason));
+        if (e.tainted_output) card.append(el("div", "taint", "↩ returned text someone else wrote (tainted)"));
+        cell.append(card);
+      }
+      row.append(cell);
+    });
+    rows.append(row);
+    steps.push(row);
+    const later = evs.slice(i + 1).some((x) => laneOf(x) === "reader");
+    if (e.outcome === "form-rejected" && later) {
+      const div = el("div", "row");
+      div.hidden = true;
+      div.append(el("div", "divider", "The Reader tries again, one model tier up"));
+      rows.append(div);
+      steps.push(div);
+    }
+  });
+  renderAnswer();
+  show(0);
+}
+
+function show(n) {
+  step = Math.max(0, Math.min(n, steps.length));
+  steps.forEach((r, i) => {
+    r.hidden = i >= step;
+    r.classList.toggle("now", i === step - 1);
+  });
+  document.getElementById("counter").textContent = `step ${step} of ${steps.length}`;
+  document.getElementById("back").disabled = step === 0;
+  document.getElementById("next").disabled = step === steps.length;
+  document.getElementById("all").disabled = step === steps.length;
+  document.getElementById("answer").hidden = step < steps.length;
+  if (step > 0 && timer) steps[step - 1].scrollIntoView({ block: "nearest", behavior: "smooth" });
+}
+
+function stop() {
+  if (timer) clearInterval(timer);
+  timer = null;
+  document.getElementById("play").textContent = "▶ Play";
+}
+function play() {
+  if (timer) return stop();
+  if (step === steps.length) show(0);
+  document.getElementById("play").textContent = "❚❚ Pause";
+  timer = setInterval(() => {
+    if (step >= steps.length) return stop();
+    show(step + 1);
+  }, 700);
+}
+
+function renderAnswer() {
+  const box = document.getElementById("answer");
+  box.replaceChildren(el("h2", null, "Final report"));
+  if (!current.verdict) {
+    box.append(el("p", null, snap.mode === "dry-run"
+      ? "No answer: in a dry run nothing is sent to Claude, so there is nothing to show here."
+      : "No report was saved for this question. The replay above shows where it stopped."));
+    return;
+  }
+  const v = el("div", "verdict", VERDICTS[current.verdict] || current.verdict);
+  box.append(v);
+  if (current.unverified) box.append(el("p", "unverified", "UNVERIFIED: the citation check refused this report twice."));
+  box.append(el("p", null, current.summary || ""));
+  const meta = el("div", "chips");
+  meta.append(el("span", "chip", `cites ${current.citations.join(", ") || "–"}`),
+              el("span", "chip", `writer: ${current.writer_model || "–"}`));
+  if (current.correct === true) meta.append(el("span", "chip ok", "matches the known answer"));
+  if (current.correct === false) meta.append(el("span", "chip bad", "doesn't match the known answer"));
+  box.append(meta);
+  box.append(el("p", "note", "Phase 3 adds the evidence scales and links each [tag] to its quote."));
+}
+
+document.getElementById("back").addEventListener("click", () => { stop(); show(step - 1); });
+document.getElementById("next").addEventListener("click", () => { stop(); show(step + 1); });
+document.getElementById("all").addEventListener("click", () => { stop(); show(steps.length); });
+document.getElementById("reset").addEventListener("click", () => { stop(); show(0); });
+document.getElementById("play").addEventListener("click", play);
+document.addEventListener("keydown", (e) => {
+  if (e.target.closest && e.target.closest("button") && (e.key === " " || e.key === "Enter")) return;
+  if (e.key === "ArrowRight") { stop(); show(step + 1); }
+  else if (e.key === "ArrowLeft") { stop(); show(step - 1); }
+  else if (e.key === " ") { e.preventDefault(); play(); }
+});
+
+if (snap.questions.length) select(snap.questions[0].id);
+</script>
+</body>
+</html>

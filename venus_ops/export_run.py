@@ -109,6 +109,7 @@ def build_snapshot(res, router, cfg: dict, mode: str, answers: dict, qids: list,
             "papers": {pid: _paper_info(pid, world) for pid in paper_ids},
             "reader_answers": res.forms.get(qid, []),
             "writer_model": res.writer_models.get(qid),
+            "models_used": {lane: router.used.get(f"{lane}-{qid}", []) for lane in ("reader", "writer")},
             "correct": graded.get(qid),          # True / False / None (no known answer)
         })
     snap = {
