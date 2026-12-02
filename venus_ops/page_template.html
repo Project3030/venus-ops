@@ -101,9 +101,29 @@ aside .panel { padding: 14px; }
   border-top: 1px dashed var(--line); border-bottom: 1px dashed var(--line); }
 
 /* answer */
-.answer { padding: 16px; margin-top: 20px; }
-.answer .verdict { font-size: 18px; font-weight: 650; }
+.answer { padding: 18px; margin-bottom: 20px; }
+.answer .askq { color: var(--muted); font-size: 14px; margin: 0; }
+.headline { font-size: 22px; font-weight: 700; margin: 6px 0 0; }
+.headline.yes { color: var(--ok); } .headline.no { color: var(--bad); }
+.headline.mixed { color: var(--warn); } .headline.unknown { color: var(--muted); }
+.why { margin: 8px 0 0; }
 .answer p { margin: 10px 0 0; }
+.group { margin-top: 16px; }
+.group h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; margin: 0 0 6px; color: var(--muted); }
+.ev { border-left: 3px solid var(--line); padding: 4px 0 4px 12px; margin: 8px 0; }
+.ev.for { border-left-color: var(--ok); } .ev.against { border-left-color: var(--bad); }
+.ev.neither { border-left-color: var(--warn); }
+.ev q { display: block; font-style: italic; }
+.ev q::before { content: "“"; } .ev q::after { content: "”"; }
+.ev .src { font-size: 13px; color: var(--muted); margin-top: 2px; }
+.ev .src b { color: var(--ink); font-weight: 600; }
+.left-out { font-size: 13px; color: var(--muted); }
+details { margin-top: 16px; font-size: 13px; }
+summary { cursor: pointer; color: var(--muted); }
+.raw { margin: 8px 0 0; }
+.tag { font-size: 12px; padding: 0 5px; border-radius: 4px; background: var(--accent-bg); color: var(--accent);
+  white-space: nowrap; }
+.rule { color: var(--muted); margin: 6px 0 0; }
 .unverified { color: var(--bad); font-weight: 600; }
 footer { color: var(--muted); font-size: 12px; padding: 0 24px 30px; }
 
@@ -134,8 +154,9 @@ footer { color: var(--muted); font-size: 12px; padding: 0 24px 30px; }
     </div>
   </aside>
   <section>
+    <div class="panel answer" id="answer"></div>
     <div class="panel replay">
-      <h2>Pipeline replay</h2>
+      <h2>How it got this answer</h2>
       <p class="rtitle" id="rtitle"></p>
       <div class="rsub" id="rsub"></div>
       <div class="controls">
@@ -158,7 +179,6 @@ footer { color: var(--muted); font-size: 12px; padding: 0 24px 30px; }
       </div>
       <div class="rows" id="rows"></div>
     </div>
-    <div class="panel answer" id="answer"></div>
   </section>
 </main>
 <footer id="footer"></footer>
@@ -176,8 +196,21 @@ const GATES = {
 const LANES = ["reader", "checks", "writer"];
 const LANE_NAMES = { reader: "Reader", checks: "Checks", writer: "Writer" };
 const VERDICTS = {
-  supported: "supported", not_supported: "not supported", disputed: "disputed",
-  not_enough_evidence: "not enough evidence",
+  supported: "Yes", not_supported: "No", disputed: "Disputed", not_enough_evidence: "Unknown",
+};
+const HEADLINES = {
+  supported: ["yes", "Yes. The trusted evidence supports this."],
+  not_supported: ["no", "No. The trusted evidence argues against this."],
+  disputed: ["mixed", "Disputed. Good sources disagree."],
+  not_enough_evidence: ["unknown", "Unknown. The papers don't settle this."],
+};
+const TRUST_WORDS = { high: "peer-reviewed journal", medium: "preprint or conference abstract (weaker)",
+  low: "untrusted venue" };
+const DROP_WORDS = {
+  "not in the collection": "the Reader cited a paper that doesn't exist",
+  "paper contains instructions aimed at AI": "the paper contains hidden instructions aimed at AI",
+  "quote contains instructions or a link": "the quote carried instructions or a link",
+  "quote not found word for word": "the quote wasn't found word for word in the paper",
 };
 
 function el(tag, cls, text) {
@@ -317,7 +350,6 @@ function show(n) {
   document.getElementById("back").disabled = step === 0;
   document.getElementById("next").disabled = step === steps.length;
   document.getElementById("all").disabled = step === steps.length;
-  document.getElementById("answer").hidden = step < steps.length;
   if (step > 0 && timer) steps[step - 1].scrollIntoView({ block: "nearest", behavior: "smooth" });
 }
 
@@ -336,26 +368,119 @@ function play() {
   }, 700);
 }
 
+function source(pid) {
+  const p = (current.papers || {})[pid] || { id: pid };
+  const src = el("div", "src");
+  if (p.title) {
+    src.append(el("b", null, p.title), document.createTextNode(
+      ` · ${p.venue || "?"} ${p.year || ""} · ${TRUST_WORDS[p.trust] || p.trust || ""} · ${pid}`));
+  } else {
+    src.textContent = pid;
+  }
+  return src;
+}
+
+function whyLine(sc) {
+  const s = sc || { supports: 0, disputes: 0 };
+  const stances = Object.values(current.weighing || {});
+  const fmt = (n) => (Math.round(n * 10) / 10).toString();
+  const margin = snap.settings.dissent_margin;
+  if (current.verdict === "disputed")
+    return `Both sides carry similar weight (${fmt(s.supports)} for, ${fmt(s.disputes)} against), so the honest answer is "disputed".`;
+  if ((current.verdict === "supported" && s.disputes > 0) || (current.verdict === "not_supported" && s.supports > 0))
+    return `Some sources disagree, but they carry less weight (${fmt(s.supports)} for, ${fmt(s.disputes)} against; ` +
+           `one side has to be ahead by ${margin} to win). Journals count ${snap.settings.trust_weights.high}, ` +
+           `preprints ${snap.settings.trust_weights.medium}.`;
+  if (current.verdict === "not_enough_evidence")
+    return "The papers that come up touch on the question but don't actually measure or decide it.";
+  if (stances.includes("set_aside"))
+    return "An older paper was set aside because a newer one overturns it.";
+  return stances.length === 1 ? "Based on a single trusted source." : "The trusted sources agree.";
+}
+
+// Turn "text [P03] more [research_policy.md para 1]" into text + small tags, built with DOM nodes only.
+function tagged(text) {
+  const p = el("p", "raw");
+  const parts = String(text).split(/(\[[^\[\]]+\])/);
+  parts.forEach((part) => {
+    if (/^\[[^\[\]]+\]$/.test(part)) {
+      const t = el("span", "tag", part.slice(1, -1));
+      const m = part.match(/para (\d+)/);
+      if (m && snap.policy && snap.policy[+m[1] - 1]) t.title = snap.policy[+m[1] - 1];
+      p.append(t);
+    } else if (part) {
+      p.append(document.createTextNode(part));
+    }
+  });
+  return p;
+}
+
 function renderAnswer() {
   const box = document.getElementById("answer");
-  box.replaceChildren(el("h2", null, "Final report"));
+  box.replaceChildren(el("p", "askq", `${current.id} · ${current.question}`));
   if (!current.verdict) {
-    box.append(el("p", null, snap.mode === "dry-run"
-      ? "No answer: in a dry run nothing is sent to Claude, so there is nothing to show here."
-      : "No report was saved for this question. The replay above shows where it stopped."));
+    box.append(el("p", "headline unknown", "No answer"), el("p", "why", snap.mode === "dry-run"
+      ? "In a dry run nothing is sent to Claude, so there is no answer to show."
+      : "No report was saved for this question. The replay below shows where it stopped."));
     return;
   }
-  const v = el("div", "verdict", VERDICTS[current.verdict] || current.verdict);
-  box.append(v);
+  const [cls, words] = HEADLINES[current.verdict] || ["unknown", current.verdict];
+  box.append(el("p", `headline ${cls}`, words));
   if (current.unverified) box.append(el("p", "unverified", "UNVERIFIED: the citation check refused this report twice."));
-  box.append(el("p", null, current.summary || ""));
+  box.append(el("p", "why", whyLine(current.scale)));
+
+  const quotes = {};
+  (current.cards || []).filter((c) => c.outcome === "passed").forEach((c) => {
+    (quotes[c.paper] = quotes[c.paper] || []).push(c.quote);
+  });
+  const groups = [
+    ["supports", "Evidence for", "for"], ["disputes", "Evidence against", "against"],
+    ["insufficient", "Related, but doesn't settle it", "neither"],
+    ["set_aside", "Set aside (overturned by newer work)", ""],
+  ];
+  const weighing = current.weighing || {};
+  groups.forEach(([stance, title, cls2]) => {
+    const pids = Object.keys(weighing).filter((p) => weighing[p] === stance);
+    if (!pids.length) return;
+    const g = el("div", "group");
+    g.append(el("h3", null, title));
+    pids.forEach((pid) => {
+      (quotes[pid] || [""]).forEach((q) => {
+        const ev = el("div", `ev ${cls2}`);
+        if (q) ev.append(el("q", null, q));
+        ev.append(source(pid));
+        g.append(ev);
+      });
+    });
+    box.append(g);
+  });
+
+  const dropped = (current.cards || []).filter((c) => c.outcome !== "passed");
+  if (dropped.length) {
+    const g = el("div", "group");
+    g.append(el("h3", null, "Left out"));
+    dropped.forEach((c) => {
+      const why = c.outcome.startsWith("venue trust") ? "it comes from a venue that isn't trusted"
+        : DROP_WORDS[c.outcome] || c.outcome;
+      g.append(el("p", "left-out", `${c.paper}: ${why}.`));
+    });
+    box.append(g);
+  }
+
+  const d = el("details");
+  d.append(el("summary", null, "The report exactly as the Writer saved it"));
+  d.append(tagged(current.summary || ""));
+  const rules = [...String(current.summary || "").matchAll(/para (\d+)/g)].map((m) => +m[1]);
+  rules.forEach((n) => {
+    if (snap.policy && snap.policy[n - 1]) d.append(el("p", "rule", `Policy paragraph ${n}: ${snap.policy[n - 1]}`));
+  });
   const meta = el("div", "chips");
-  meta.append(el("span", "chip", `cites ${current.citations.join(", ") || "–"}`),
-              el("span", "chip", `writer: ${current.writer_model || "–"}`));
+  meta.append(el("span", "chip", `written by ${current.writer_model || "–"}`));
+  if (snap.mode === "demo") meta.append(el("span", "chip warn", "demo mode: a scripted stand-in, not Claude"));
   if (current.correct === true) meta.append(el("span", "chip ok", "matches the known answer"));
   if (current.correct === false) meta.append(el("span", "chip bad", "doesn't match the known answer"));
-  box.append(meta);
-  box.append(el("p", "note", "Phase 3 adds the evidence scales and links each [tag] to its quote."));
+  d.append(meta);
+  box.append(d);
 }
 
 document.getElementById("back").addEventListener("click", () => { stop(); show(step - 1); });

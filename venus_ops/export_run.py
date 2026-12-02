@@ -126,6 +126,7 @@ def build_snapshot(res, router, cfg: dict, mode: str, answers: dict, qids: list,
         "dry_run_requests": len(transport.requests) if transport is not None else 0,
         "tools_quarantined": sorted(set(vr.build_registry().tools) - set(res.approved)),
         "source": "Venus Researcher, pretend collection of 18 made-up papers",
+        "policy": vr.policy_paragraphs(),     # trusted: our own rules, so the page can show what [para N] says
     }
     check_snapshot(snap, world)
     return snap

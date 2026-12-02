@@ -107,8 +107,16 @@ def main() -> int:
                          "srcdoc", "fetch(", "XMLHttpRequest", "WebSocket", "sendBeacon", "EventSource",
                          "localStorage", "window.open", "window.location", "document.location", "location.href") if s in code]
     check("the page's code has no HTML-injection or network calls", not sinks)
+    markup = bp.SCRIPT_RE.sub("", template)
     check("no forms, frames, links or outside resources in the page",
-          not re.search(r"<(form|iframe|object|embed|link|img|a)\b|\b(href|src)\s*=", template, re.I))
+          not re.search(r"<(form|iframe|object|embed|link|img|a)\b|\b(href|src|action)\s*=", markup, re.I)
+          and not re.search(r"\.(href|src|action)\s*=|setAttribute\(\s*[\"'](href|src|action|on\w+)", code, re.I)
+          and not re.search(r"createElement\(\s*[\"'](a|img|iframe|form|script|link|object)[\"']", code)
+          and not re.search(r'el\(\s*"(a|img|iframe|form|script|link|object)"', code))
+    names = re.findall(r"^function (\w+)", code, re.M)
+    check("no function in the page is defined twice (a sign of a bad edit)", len(names) == len(set(names)))
+    check("the page's brackets balance",
+          all(code.count(a) == code.count(b) for a, b in (("{", "}"), ("(", ")"), ("[", "]"))))
     buttons = set(re.findall(r'<button[^>]*id="([^"]+)"', template))
     check("the only buttons are replay controls (no repin, no live run)",
           buttons == {"back", "play", "next", "all", "reset"})
