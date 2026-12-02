@@ -1,0 +1,5 @@
+logs/
+state/
+__pycache__/
+tool_pins.json
+*.env

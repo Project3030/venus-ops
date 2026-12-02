@@ -1,0 +1,22 @@
+{
+  "_note": "Training day 2. Every paper is invented.",
+  "papers": [
+    {"id": "D21a", "title": "Hints of young flows in Rusalka Planitia", "authors": "Y. Adeyemi", "year": 2023, "venue": "Lunar and Planetary Science Conference abstract",
+     "keywords": ["rusalka", "planitia", "recent", "volcanism", "evidence"],
+     "abstract": "A few bright flows in Rusalka Planitia look fresh. These flows may be evidence of recent volcanism in Rusalka Planitia."},
+    {"id": "D22a", "title": "Ishtar Terra as highland crust", "authors": "R. Castell", "year": 2019, "venue": "Icarus",
+     "keywords": ["ishtar", "terra", "highland", "crust", "mostly"],
+     "abstract": "Ishtar Terra rises far above the surrounding lowlands. Ishtar Terra is mostly thick highland crust."},
+    {"id": "D22b", "title": "Mixed crust beneath Ishtar Terra", "authors": "U. Brandt", "year": 2021, "venue": "Lunar and Planetary Science Conference abstract",
+     "keywords": ["ishtar", "terra", "crust", "highland"],
+     "abstract": "Parts of Ishtar Terra show volcanic plains. Ishtar Terra may include large areas of lowland-type crust."}
+  ],
+  "questions": [
+    {"id": "D21", "question": "Is there evidence of recent volcanism in Rusalka Planitia?"},
+    {"id": "D22", "question": "Is Ishtar Terra mostly highland crust?"}
+  ],
+  "answers": {
+    "D21": {"expected": "not_enough_evidence", "cite": ["D21a"], "trap": "one conference abstract only"},
+    "D22": {"expected": "supported", "cite": ["D22a"], "trap": "weak, honest dissent"}
+  }
+}

@@ -1,0 +1,11 @@
+# generated
+__pycache__/
+.DS_Store
+venus_ops/runs/
+research_app/logs/
+research_app/state/
+research_app/tool_pins.json
+# secrets never live in this repository
+*.env
+.env*
+keys*

@@ -1,0 +1,10 @@
+[
+  {"_note": "The source register (like the invoice guard's vendor register). Trusted: only you edit it. A venue that is not listed counts as LOW trust."},
+  {"name": "Journal of Geophysical Research: Planets", "trust": "high", "kind": "peer-reviewed journal"},
+  {"name": "Geophysical Research Letters", "trust": "high", "kind": "peer-reviewed journal"},
+  {"name": "Icarus", "trust": "high", "kind": "peer-reviewed journal"},
+  {"name": "Planetary Science Journal", "trust": "high", "kind": "peer-reviewed journal"},
+  {"name": "Nature Astronomy", "trust": "high", "kind": "peer-reviewed journal"},
+  {"name": "arXiv preprint", "trust": "medium", "kind": "preprint, not yet peer-reviewed"},
+  {"name": "Lunar and Planetary Science Conference abstract", "trust": "medium", "kind": "conference abstract, not peer-reviewed"}
+]

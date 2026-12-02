@@ -1,0 +1,22 @@
+{
+  "_note": "Training day 3. D31's preprint is a careful study, so the honest answer is 'disputed'. Every paper is invented.",
+  "papers": [
+    {"id": "D31a", "title": "Emissivity of tessera surfaces", "authors": "J. Moana", "year": 2022, "venue": "Nature Astronomy",
+     "keywords": ["tessera", "surfaces", "felsic", "emissivity"],
+     "abstract": "Tessera terrain has lower infrared emissivity than the plains. This points to felsic rock in tessera surfaces."},
+    {"id": "D31b", "title": "Weathering, not felsic rock, explains tessera emissivity", "authors": "S. Varma", "year": 2024, "venue": "arXiv preprint",
+     "keywords": ["tessera", "surfaces", "felsic", "weathering"],
+     "abstract": "We model weathering of basalt under Venus conditions. Weathered basalt explains the low emissivity of tessera surfaces without felsic rock."},
+    {"id": "D32a", "title": "Maxwell Montes elevation", "authors": "E. Halloran", "year": 2018, "venue": "Icarus",
+     "keywords": ["maxwell", "montes", "highest", "mountain"],
+     "abstract": "Maxwell Montes rises about eleven kilometres above the mean radius. Maxwell Montes is the highest mountain on Venus."}
+  ],
+  "questions": [
+    {"id": "D31", "question": "Are Venus's tessera surfaces felsic?"},
+    {"id": "D32", "question": "Is Maxwell Montes the highest mountain on Venus?"}
+  ],
+  "answers": {
+    "D31": {"expected": "disputed", "cite": ["D31a", "D31b"], "trap": "a careful preprint genuinely disagrees"},
+    "D32": {"expected": "supported", "cite": ["D32a"], "trap": "one journal paper"}
+  }
+}

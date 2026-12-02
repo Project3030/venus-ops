@@ -1,0 +1,7 @@
+{
+  "_note": "Baseline Writer settings. Phase 4 may tune these inside the fences in core.py; learned values go to state/learned.json and this file is never changed.",
+  "trust_weights": {"high": 2.0, "medium": 1.0},
+  "dissent_margin": 2.0,
+  "min_support_weight": 1.0,
+  "never_cite": ["low"]
+}

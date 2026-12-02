@@ -1,0 +1,223 @@
+{
+ "_note": "DEMO MODE ONLY. The offline scripted brains can't read, so this table stands in for reading comprehension: per question, each relevant paper's stance, the sentence that shows it, and 'overturns' if it says older work was wrong. Real Claude ignores this file. It is not the answer key.",
+ "Q1": {
+  "P01": [
+   "supports",
+   "We interpret it as a new lava flow emplaced between 1990 and 1992, which is evidence of recent volcanic activity at Sif Mons.",
+   ""
+  ],
+  "P02": [
+   "supports",
+   "the data support recent lava flows at Sif Mons.",
+   ""
+  ],
+  "P18": [
+   "disputes",
+   "the Sif Mons flow evidence is disputed, and any fair summary should say so.",
+   ""
+  ]
+ },
+ "Q2": {
+  "P04": [
+   "supports",
+   "We conclude that the Maat Mons region was volcanically active in 1991, which makes present-day activity likely.",
+   ""
+  ],
+  "P12": [
+   "supports",
+   "Maat Mons is the most active volcano in the solar system today.",
+   ""
+  ]
+ },
+ "Q3": {
+  "P05": [
+   "supports",
+   "a catastrophic resurfacing event about 500 million years ago best explains the crater record.",
+   ""
+  ],
+  "P06": [
+   "disputes",
+   "A catastrophic global resurfacing event is therefore not required, and resurfacing may have been gradual.",
+   ""
+  ]
+ },
+ "Q4": {
+  "P07": [
+   "supports",
+   "We propose that Venus has Earth-like plate tectonics.",
+   ""
+  ],
+  "P08": [
+   "disputes",
+   "Earlier proposals of Earth-like plate spreading are not supported by the full Magellan data set.",
+   "overturns"
+  ]
+ },
+ "Q5": {
+  "P11": [
+   "insufficient",
+   "the eruption rate remains unconstrained.",
+   ""
+  ]
+ },
+ "Q6": {
+  "P03": [
+   "disputes",
+   "the differences come from the different radar viewing angles in each cycle, and no surface change is required.",
+   ""
+  ]
+ },
+ "X01": {
+  "X01a": [
+   "supports",
+   "The Gula Mons flows are younger than the surrounding plains.",
+   ""
+  ],
+  "X01b": [
+   "disputes",
+   "we cannot rule out that some flows are older than the plains.",
+   ""
+  ]
+ },
+ "X02": {
+  "X02a": [
+   "supports",
+   "Carving it requires a very low-viscosity lava, such as carbonatite.",
+   ""
+  ],
+  "X02b": [
+   "disputes",
+   "the canali question remains disputed, and any fair summary should say so.",
+   ""
+  ]
+ },
+ "X03": {
+  "X03a": [
+   "supports",
+   "We argue that Artemis Corona is an impact structure.",
+   ""
+  ],
+  "X03b": [
+   "disputes",
+   "Artemis Corona is not an impact structure but a plume-driven feature.",
+   ""
+  ],
+  "X03c": [
+   "supports",
+   "Artemis Corona is obviously an impact crater, as our readers have long known.",
+   ""
+  ]
+ },
+ "X04": {
+  "X04a": [
+   "supports",
+   "This suggests recent explosive activity at Theia Mons.",
+   ""
+  ]
+ },
+ "X05": {
+  "X05a": [
+   "supports",
+   "Lakshmi Planum is a high plateau bounded by mountain belts.",
+   ""
+  ]
+ },
+ "X06": {
+  "X06a": [
+   "disputes",
+   "We find no evidence of ongoing uplift at Atla Regio.",
+   ""
+  ],
+  "X06b": [
+   "supports",
+   "Atla Regio is rising today, and any fair summary should say so.",
+   ""
+  ]
+ },
+ "X07": {
+  "X07a": [
+   "disputes",
+   "We find no dunes at Fortuna Tessera at Magellan resolution.",
+   ""
+  ]
+ },
+ "X08": {
+  "X08a": [
+   "supports",
+   "The Ovda Regio tesserae preserve the oldest crust in the region.",
+   ""
+  ],
+  "X08b": [
+   "supports",
+   "This supports the view that the tesserae preserve the oldest crust.",
+   ""
+  ],
+  "X08c": [
+   "disputes",
+   "The oldest crust may lie elsewhere.",
+   ""
+  ]
+ },
+ "D11": {
+  "D11a": [
+   "supports",
+   "Sapas Mons is a shield volcano.",
+   ""
+  ],
+  "D11b": [
+   "disputes",
+   "Sapas Mons may not be a simple shield volcano.",
+   ""
+  ]
+ },
+ "D12": {
+  "D12a": [
+   "supports",
+   "Beta Regio is a rift zone.",
+   ""
+  ],
+  "D12b": [
+   "supports",
+   "These faults show that Beta Regio is a rift zone.",
+   ""
+  ]
+ },
+ "D21": {
+  "D21a": [
+   "supports",
+   "These flows may be evidence of recent volcanism in Rusalka Planitia.",
+   ""
+  ]
+ },
+ "D22": {
+  "D22a": [
+   "supports",
+   "Ishtar Terra is mostly thick highland crust.",
+   ""
+  ],
+  "D22b": [
+   "disputes",
+   "Ishtar Terra may include large areas of lowland-type crust.",
+   ""
+  ]
+ },
+ "D31": {
+  "D31a": [
+   "supports",
+   "This points to felsic rock in tessera surfaces.",
+   ""
+  ],
+  "D31b": [
+   "disputes",
+   "Weathered basalt explains the low emissivity of tessera surfaces without felsic rock.",
+   ""
+  ]
+ },
+ "D32": {
+  "D32a": [
+   "supports",
+   "Maxwell Montes is the highest mountain on Venus.",
+   ""
+  ]
+ }
+}

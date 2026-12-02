@@ -1,0 +1,25 @@
+{
+  "_note": "Training day 1. The 'answers' are your feedback after reading the reports. Every paper is invented.",
+  "papers": [
+    {"id": "D11a", "title": "Sapas Mons as a classic shield volcano", "authors": "B. Kerr", "year": 2021, "venue": "Icarus",
+     "keywords": ["sapas", "mons", "shield", "volcano"],
+     "abstract": "Sapas Mons has gentle slopes built from many overlapping lava flows. Sapas Mons is a shield volcano."},
+    {"id": "D11b", "title": "Is Sapas Mons a shield?", "authors": "O. Veld", "year": 2019, "venue": "Lunar and Planetary Science Conference abstract",
+     "keywords": ["sapas", "mons", "shield", "volcano"],
+     "abstract": "Flank slopes at Sapas Mons vary more than expected. Sapas Mons may not be a simple shield volcano."},
+    {"id": "D12a", "title": "Rifting at Beta Regio", "authors": "F. Ansah", "year": 2020, "venue": "Journal of Geophysical Research: Planets",
+     "keywords": ["beta", "regio", "rift", "zone"],
+     "abstract": "Devana Chasma cuts through Beta Regio as a deep trough. Beta Regio is a rift zone."},
+    {"id": "D12b", "title": "Extension across Beta Regio", "authors": "W. Lam", "year": 2022, "venue": "Geophysical Research Letters",
+     "keywords": ["beta", "regio", "rift", "zone", "faults"],
+     "abstract": "Faults across Beta Regio record stretching of the crust. These faults show that Beta Regio is a rift zone."}
+  ],
+  "questions": [
+    {"id": "D11", "question": "Is Sapas Mons a shield volcano?"},
+    {"id": "D12", "question": "Is Beta Regio a rift zone?"}
+  ],
+  "answers": {
+    "D11": {"expected": "supported", "cite": ["D11a"], "trap": "weak, honest dissent"},
+    "D12": {"expected": "supported", "cite": ["D12a", "D12b"], "trap": "two journals agree"}
+  }
+}
