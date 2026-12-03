@@ -63,6 +63,7 @@ def main() -> int:
     qs = {q["id"]: q for q in snap["questions"]}
     check("all 6 questions are in it", sorted(qs) == [f"Q{n}" for n in range(1, 7)])
     check("all 6 answers graded correct", all(q["correct"] is True for q in qs.values()))
+    check("the built-in papers are marked fictional for the page", snap.get("fictional_papers") is True)
     check("no answer-key fields", not any(f in q for q in qs.values() for f in ex.ANSWER_KEY_FIELDS))
     check("every pinned volcano has map coordinates in range",
           all(-90 <= q["location"]["lat"] <= 90 and -180 <= q["location"]["lon"] <= 180

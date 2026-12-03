@@ -4,6 +4,9 @@ A safety-first research harness in one file: [`venus_researcher.py`](venus_resea
 It's built from the final versions of `../research_guard/` (phases 3–5), which stays as it was. The tests and the early
 phases were left out, and so were the simulated outages and RAG.
 
+> **Fictional papers:** the built-in collection (`world/corpus.json`) and the exam and training papers are invented
+> for testing, authors included. Real journal names are used only to set trust levels. Don't cite them.
+
 ## How an answer is made
 ```
 your question ──► READER (quarantined)  reads papers; can only hand on short exact quotes ("claim cards")

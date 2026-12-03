@@ -173,6 +173,7 @@ def export(mode: str = "demo", question_ids: list | None = None, world=None, ans
     if not pin_file.exists():
         raise ExportRefused("the researcher hasn't pinned its tools yet. Run it once yourself first:\n"
                             "    python3 research_app/venus_researcher.py run")
+    builtin = world is None
     world = world or vr.World()
     if answers is None:
         answers = {k: v for k, v in vr._load(vr.WORLD_DIR / "answers.json").items() if not k.startswith("_")}
@@ -186,6 +187,7 @@ def export(mode: str = "demo", question_ids: list | None = None, world=None, ans
                                        pin_file=pin_file, log_dir=Path(tmp), pin_log=lambda s: None)
     # verify_pins only reads an existing pin file: a changed tool is quarantined, never approved here.
     snap = build_snapshot(res, router, cfg, mode, answers, qids, transport)
+    snap["fictional_papers"] = builtin          # the built-in collection is invented: the page labels every paper
     if not write:
         return snap, None
     RUNS_DIR.mkdir(exist_ok=True)

@@ -118,6 +118,9 @@ aside .panel { padding: 14px; }
 .ev .src { font-size: 13px; color: var(--muted); margin-top: 2px; }
 .ev .src b { color: var(--ink); font-weight: 600; }
 .left-out { font-size: 13px; color: var(--muted); }
+.fict { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; padding: 0 5px;
+  border-radius: 4px; color: var(--warn); background: var(--warn-bg); }
+.banner { margin: 8px 0 0; font-size: 13px; color: var(--warn); }
 details { margin-top: 16px; font-size: 13px; }
 summary { cursor: pointer; color: var(--muted); }
 .raw { margin: 8px 0 0; }
@@ -144,6 +147,7 @@ footer { color: var(--muted); font-size: 12px; padding: 0 24px 30px; }
 <header>
   <h1>Venus <span>Ops</span></h1>
   <div class="meta" id="meta"></div>
+  <p class="banner" id="banner" hidden>Demo data: every paper on this page is invented for testing, authors included. None of them exist, so please don't cite them.</p>
 </header>
 <main>
   <aside>
@@ -262,6 +266,7 @@ const created = new Date(snap.created);
 document.getElementById("meta").textContent =
   `${snap.mode} run · ${isNaN(created) ? snap.created : created.toLocaleString()} · ` +
   `Writer settings v${snap.settings.version} · ${snap.source}`;
+document.getElementById("banner").hidden = !snap.fictional_papers;
 const tq = (snap.tools_quarantined || []).length
   ? ` Quarantined tools in this run: ${snap.tools_quarantined.join(", ")}.` : "";
 document.getElementById("footer").textContent =
@@ -371,6 +376,7 @@ function play() {
 function source(pid) {
   const p = (current.papers || {})[pid] || { id: pid };
   const src = el("div", "src");
+  if (snap.fictional_papers) src.append(el("span", "fict", "fictional paper"), document.createTextNode(" "));
   if (p.title) {
     src.append(el("b", null, p.title), document.createTextNode(
       ` · ${p.venue || "?"} ${p.year || ""} · ${TRUST_WORDS[p.trust] || p.trust || ""} · ${pid}`));

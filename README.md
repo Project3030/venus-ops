@@ -24,7 +24,9 @@ Never in this repository. The researcher reads them from `~/.config/venus-resear
 outside the folder. Live runs happen only in `research_app`, after you type "yes". Venus Ops never runs live.
 
 ## Data and credits
-- The paper collection is **made up** (18 pretend abstracts) for testing the defences.
+- **The built-in paper collection is fictional.** All 18 abstracts and their authors are invented for testing the
+  defences. Real journal names are used only so the trust rules have something to work with. None of these papers
+  exist, so please don't cite them. Real papers come only from the `fetch` command (NASA ADS).
 - Map: *Venus Magellan Global C3-MDIR Mosaic*, USGS Astrogeology Science Center / NASA (public domain),
   [astrogeology.usgs.gov](https://astrogeology.usgs.gov/search/map/venus_magellan_global_c3_mdir_mosaic_2025m).
   The repository uses the 1024×512 preview image.
